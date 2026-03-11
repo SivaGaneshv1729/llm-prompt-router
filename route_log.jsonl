@@ -1,0 +1,15 @@
+{"intent": "code", "confidence": 0.95, "user_message": "how do i sort a list of objects in python?", "final_response": "```python\nmy_list.sort(key=lambda x: x.property)\n```"}
+{"intent": "code", "confidence": 0.92, "user_message": "explain this sql query for me", "final_response": "This query selects all records from..."}
+{"intent": "writing", "confidence": 0.89, "user_message": "This paragraph sounds awkward, can you help me fix it?", "final_response": "You have a few instances of passive voice..."}
+{"intent": "career", "confidence": 0.98, "user_message": "I'm preparing for a job interview, any tips?", "final_response": "What role are you applying for? To start..."}
+{"intent": "data", "confidence": 0.94, "user_message": "what's the average of these numbers: 12, 45, 23, 67, 34", "final_response": "The mean of the provided dataset is 36.2."}
+{"intent": "writing", "confidence": 0.75, "user_message": "Help me make this better.", "final_response": "Could you clarify what you're trying to improve? E.g. structure, tone..."}
+{"intent": "unclear", "confidence": 0.45, "user_message": "I need to write a function that takes a user id and returns their profile, but also i need help with my resume.", "final_response": "I'm not quite sure how to help with that. Are you asking for help with coding, data analysis, writing, or career advice?"}
+{"intent": "unclear", "confidence": 0.88, "user_message": "hey", "final_response": "I'm not quite sure how to help with that. Are you asking for help with coding, data analysis, writing, or career advice?"}
+{"intent": "unclear", "confidence": 0.99, "user_message": "Can you write me a poem about clouds?", "final_response": "I'm not quite sure how to help with that. Are you asking for help with coding, data analysis, writing, or career advice?"}
+{"intent": "writing", "confidence": 0.96, "user_message": "Rewrite this sentence to be more professional.", "final_response": "Consider avoiding filler words like 'basically'."}
+{"intent": "career", "confidence": 0.95, "user_message": "I'm not sure what to do with my career.", "final_response": "That's a common feeling. What are your core strengths and long term goals?"}
+{"intent": "data", "confidence": 0.97, "user_message": "what is a pivot table", "final_response": "A pivot table is a statistical tool that summarizes..."}
+{"intent": "code", "confidence": 0.90, "user_message": "fxi thsi bug pls: for i in range(10) print(i)", "final_response": "```python\nfor i in range(10):\n    print(i)\n```"}
+{"intent": "career", "confidence": 0.93, "user_message": "How do I structure a cover letter?", "final_response": "A standard cover letter consists of a header, introduction..."}
+{"intent": "writing", "confidence": 0.91, "user_message": "My boss says my writing is too verbose.", "final_response": "To reduce verbosity, avoid passive voice..."}
