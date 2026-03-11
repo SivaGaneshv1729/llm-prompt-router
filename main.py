@@ -56,8 +56,8 @@ def main():
         
     for msg in TEST_MESSAGES:
         process_message(msg)
-        # Small sleep to avoid hitting API rate limits
-        time.sleep(1)
+        # Sleep generously to avoid hitting Gemini free tier global rate limits (5-15 RPM)
+        time.sleep(15)
         
     print(f"\nFinished testing. Route logs saved to {LOG_FILE}")
 
