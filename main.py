@@ -49,9 +49,9 @@ def main():
 
     print("Starting LLM-Powered Prompt Router Test Loop...")
     
-    # Clear log file before test run
+    # Clear log file before test run by truncating it
     if os.path.exists(LOG_FILE):
-        os.remove(LOG_FILE)
+        open(LOG_FILE, 'w').close()
         print(f"Cleared existing {LOG_FILE}")
         
     for msg in TEST_MESSAGES:
