@@ -1,17 +1,18 @@
 import json
 import os
-import openai
+from google import genai
+from google.genai import types
 from dotenv import load_dotenv
 from prompts import CLASSIFIER_PROMPT, EXPERT_PROMPTS
 
 # Load environment variables
 load_dotenv()
 
-# Initialize OpenAI Client
-client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Initialize Gemini Client
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-# Using gpt-3.5-turbo for faster, cheaper responses. gpt-4o-mini is also good if available.
-MODEL = "gpt-3.5-turbo"
+# Using gemini-2.5-flash for faster, cheaper responses.
+MODEL = "gemini-2.5-flash"
 
 def classify_intent(message: str) -> dict:
     """
@@ -20,17 +21,17 @@ def classify_intent(message: str) -> dict:
     Falls back to 'unclear' if parsing fails.
     """
     try:
-        response = client.chat.completions.create(
+        response = client.models.generate_content(
             model=MODEL,
-            messages=[
-                {"role": "system", "content": CLASSIFIER_PROMPT},
-                {"role": "user", "content": message}
-            ],
-            response_format={"type": "json_object"},
-            temperature=0.0 # Low temperature for more deterministic classification
+            contents=message,
+            config=types.GenerateContentConfig(
+                system_instruction=CLASSIFIER_PROMPT,
+                response_mime_type="application/json",
+                temperature=0.0
+            )
         )
         
-        content = response.choices[0].message.content
+        content = response.text
         result = json.loads(content)
         
         # Ensure required keys exist
@@ -69,15 +70,15 @@ def route_and_respond(message: str, intent_data: dict) -> str:
 
     # Generate response from the expert
     try:
-        response = client.chat.completions.create(
+        response = client.models.generate_content(
             model=MODEL,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": message}
-            ],
-            temperature=0.7 
+            contents=message,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt,
+                temperature=0.7 
+            )
         )
-        return response.choices[0].message.content
+        return response.text
     except Exception as e:
         return f"Sorry, I encountered an error while consulting the {intent} expert: {e}"
 

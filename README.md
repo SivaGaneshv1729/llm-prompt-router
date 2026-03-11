@@ -21,19 +21,19 @@ This service prevents the use of "mega-prompts" by employing a two-step LLM pipe
 ### Prerequisites
 
 - Docker and Docker Compose
-- An OpenAI API Key
+- An authorized Gemini API Key
 
 ### Steps
 
 1. **Clone the repository and enter the directory.**
 2. **Set up Environment Variables**:
-   Copy `.env.example` to `.env` and insert your OpenAI API key.
+   Copy `.env.example` to `.env` and insert your Gemini API key.
 
    ```bash
    cp .env.example .env
    ```
 
-   _(Edit `.env` and set `OPENAI_API_KEY=sk-...`)_
+   _(Edit `.env` and set `GEMINI_API_KEY=AIzaSy...`)_
 
 3. **Run via Docker Compose**:
    ```bash

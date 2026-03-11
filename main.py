@@ -42,8 +42,8 @@ def process_message(message: str):
     print("-" * 50)
 
 def main():
-    if not os.getenv("OPENAI_API_KEY"):
-        print("WARNING: OPENAI_API_KEY environment variable not set.")
+    if not os.getenv("GEMINI_API_KEY"):
+        print("WARNING: GEMINI_API_KEY environment variable not set.")
         print("Please create a .env file or set it in your environment.")
         return
 
