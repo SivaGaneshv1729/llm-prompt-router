@@ -1,60 +1,125 @@
-# LLM-Powered Prompt Router
+# LLM-Powered Prompt Router (Groq Edition) 🚀
 
-An intelligent prompt routing service built in Python that dynamically classifies user intentions and routes requests to specialized AI expert personas.
+An intelligent, high-speed intent classification and routing service that directs user queries to specialized AI expert personas. Built with Python, Docker, and the Groq Cloud API for ultra-low latency inference.
 
-## Overview
+## 📖 Table of Contents
+- [Project Overview](#-project-overview)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Expert Personas](#-expert-personas)
+- [Setup & Installation](#-setup--installation)
+- [Usage](#-usage)
+- [Observability & Logging](#-observability--logging)
+- [Resiliency & Error Handling](#-resiliency--error-handling)
+- [Project Structure](#-project-structure)
 
-This service prevents the use of "mega-prompts" by employing a two-step LLM pipeline:
+---
 
-1. **Classification**: A fast, zero-shot LLM call determines if the user needs a `code` expert, `data` analyst, `writing` coach, `career` advisor, or if the intent is `unclear`. (Optimized for Groq's high-speed inference).
-2. **Response Generation**: Using the parsed intention, the system injects the request into a specifically tuned expert system prompt. If the intent is `unclear`, it gracefully asks the user for clarification without querying an expert.
+## 🏗 Project Overview
 
-## Core Features
+The **LLM-Powered Prompt Router** solves the "Mega-Prompt" problem. Instead of using a single, massive, and expensive prompt for all tasks, this service identifies user intent and routes it to a lean, highly-specialized "expert" persona. This results in:
+- **Higher Accuracy**: Specific experts get specific instructions.
+- **Lower Costs**: Smaller, targeted prompts reduce token usage.
+- **Better Performance**: Faster response times by avoiding unnecessary context.
 
-- **Intent Routing**: Supports 4 distinct robust personas.
-- **Deterministic JSON Classification**: Classification strictly enforces a JSON output structure (`intent`, `confidence`).
-- **Resilience**: A fully functional error-handling system falls back to `'unclear'` if API rate limits hit or the classification LLM returns malformed JSON.
-- **Observability**: Automatically logs every evaluated request to `route_log.jsonl`.
+## ⚙️ Architecture
 
-## Setup and Installation
+The system operates as a **two-step pipeline**:
+
+1.  **The Classifier**: A lightweight, deterministic LLM call that parses the user's message and selects the most appropriate expert persona. It outputs a standardized JSON object: `{"intent": "code", "confidence": 0.95}`.
+2.  **The Expert Persona**: Based on the classification, the request is injected into a specialized system prompt. If the intent is `unclear`, the system gracefully asks for clarification instead of wasting resources on an LLM query.
+
+## 🛠 Tech Stack
+
+- **Core**: Python 3.11+
+- **LLM API**: [Groq Cloud](https://groq.com/) (using `llama-3.3-70b-versatile`)
+- **Containerization**: Docker & Docker Compose
+- **Configuration**: `dotenv` for environment variable management
+- **Logging**: JSON Lines (`.jsonl`) for structured audit trails
+
+## 🧙 Expert Personas
+
+The router supports four built-in specialist personas, managed in `prompts.py`:
+
+| Persona | Responsibility | Behavior |
+| :--- | :--- | :--- |
+| **Code Expert** | Technical Implementation | Provides production-ready code with minimal conversational chatter. |
+| **Data Analyst** | Statistical Interpretation | Interprets patterns, suggests visualizations, and uses statistical terminology. |
+| **Writing Coach** | Text Refinement | Provides constructive feedback on clarity/tone without rewriting the text. |
+| **Career Advisor** | Actionable Career Advice | Asks clarifying questions and provides concrete steps for career growth. |
+
+## 🚀 Setup & Installation
 
 ### Prerequisites
-
-- Docker and Docker Compose
-- An authorized Groq API Key
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed.
+- A **Groq API Key** (obtainable from the [Groq Console](https://console.groq.com/keys)).
 
 ### Steps
+1.  **Clone the Repository**
+2.  **Configure Environment Variables**:
+    Copy the example environment file:
+    ```bash
+    cp .env.example .env
+    ```
+    Open `.env` and add your key:
+    ```env
+    GROQ_API_KEY=gsk_your_key_here
+    ```
+3.  **Launch with Docker**:
+    ```bash
+    docker-compose up --build
+    ```
 
-1. **Clone the repository and enter the directory.**
-2. **Set up Environment Variables**:
-   Copy `.env.example` to `.env` and insert your Groq API key.
+---
 
-   ```bash
-   cp .env.example .env
-   ```
+## 🏃 Usage
 
-   _(Edit `.env` and set `GROQ_API_KEY=gsk_...`)_
+### Running the Test Suite
+The project comes with a built-in test loop in `main.py` that processes 15 diverse scenarios (Code, Data, Career, Writing, and Unclear queries). 
 
-3. **Run via Docker Compose**:
-   ```bash
-   docker-compose up --build
-   ```
+### Modifying Test Scenarios
+To test your own prompts, modify the `TEST_MESSAGES` list in `main.py`.
 
-## Local Development (Without Docker)
+### Local Development (Manual)
+If you prefer to run without Docker:
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-1. Ensure Python 3.11+ is installed.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Run the application:
-   ```bash
-   python main.py
-   ```
+## 📊 Observability & Logging
 
-## Files
+Every request made to the router is logged to `route_log.jsonl`. This provides a complete audit trail of:
+- `intent`: The detected category.
+- `confidence`: Probability score of the detection.
+- `user_message`: The raw input.
+- `final_response`: The expert's output.
 
-- `main.py`: The entry point that runs through 15 system-testing scenarios.
-- `router.py`: Contains the `classify_intent` and `route_and_respond` business logic.
-- `prompts.py`: Configuration file holding the classifier prompt and expert personas.
-- `route_log.jsonl`: Output log file tracking actions.
+**Example Entry:**
+```json
+{"intent": "code", "confidence": 1.0, "user_message": "how do i sort a list in python?", "final_response": "```python\nmy_list.sort()\n```"}
+```
+
+## 🛡 Resiliency & Error Handling
+
+- **Lazy Client Initialization**: The Groq client is initialized only when needed, preventing crashes during module imports if keys are missing.
+- **Exponential Backoff**: Includes built-in retry logic (up to 3 retries) with sleeping buffers to handle `429 Too Many Requests` or `RESOURCE_EXHAUSTED` errors from the API.
+- **Safe Fallbacks**: If classification fails or returns invalid JSON, the system defaults to an `unclear` intent and asks the user for more context.
+
+## 📂 Project Structure
+
+```text
+llm-prompt-router/
+├── main.py            # Test suite & entry point
+├── router.py          # Core routing logic & Groq integration
+├── prompts.py         # System prompt definitions (Experts & Classifier)
+├── requirements.txt   # Python dependencies
+├── .env.example       # Template for API keys
+├── .gitignore         # Prevents secrets from being committed
+├── Dockerfile         # Container build instructions
+├── docker-compose.yml # Service orchestration
+└── route_log.jsonl    # Transaction logs (auto-generated)
+```
+
+---
+*Created with focus on high-speed intent-based routing.*
