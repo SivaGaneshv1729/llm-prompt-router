@@ -1,18 +1,28 @@
 import json
 import os
-from google import genai
-from google.genai import types
+import time
+from groq import Groq
 from dotenv import load_dotenv
 from prompts import CLASSIFIER_PROMPT, EXPERT_PROMPTS
 
 # Load environment variables
 load_dotenv()
 
-# Initialize Gemini Client
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Using llama-3.3-70b-versatile for high performance on Groq
+MODEL = "llama-3.3-70b-versatile"
 
-# Using gemini-2.5-flash for faster, cheaper responses.
-MODEL = "gemini-2.5-flash"
+_client = None
+
+def get_client():
+    """Lazy initialize the Groq client."""
+    global _client
+    if _client is None:
+        api_key = os.getenv("GROQ_API_KEY")
+        if not api_key:
+            # We raise here or handle it. Raising will be caught by the functions.
+            raise ValueError("GROQ_API_KEY environment variable is not set.")
+        _client = Groq(api_key=api_key)
+    return _client
 
 def classify_intent(message: str, retries=3) -> dict:
     """
@@ -22,17 +32,25 @@ def classify_intent(message: str, retries=3) -> dict:
     """
     for attempt in range(retries):
         try:
-            response = client.models.generate_content(
+            client = get_client()
+            chat_completion = client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": CLASSIFIER_PROMPT
+                    },
+                    {
+                        "role": "user",
+                        "content": message
+                    }
+                ],
                 model=MODEL,
-                contents=message,
-                config=types.GenerateContentConfig(
-                    system_instruction=CLASSIFIER_PROMPT,
-                    response_mime_type="application/json",
-                    temperature=0.0
-                )
+                # Note: Groq supports json_object if supported by the model
+                response_format={"type": "json_object"},
+                temperature=0.0
             )
             
-            content = response.text
+            content = chat_completion.choices[0].message.content
             result = json.loads(content)
             
             # Ensure required keys exist
@@ -47,9 +65,8 @@ def classify_intent(message: str, retries=3) -> dict:
             return {"intent": intent, "confidence": confidence}
             
         except Exception as e:
-            if '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e):
-                import time
-                wait_time = (attempt + 1) * 15
+            if '429' in str(e) or 'rate_limit' in str(e).lower():
+                wait_time = (attempt + 1) * 5
                 print(f"Rate limit hit during classification. Retrying in {wait_time}s...")
                 time.sleep(wait_time)
             else:
@@ -75,19 +92,25 @@ def route_and_respond(message: str, intent_data: dict, retries=3) -> str:
 
     for attempt in range(retries):
         try:
-            response = client.models.generate_content(
+            client = get_client()
+            chat_completion = client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": system_prompt
+                    },
+                    {
+                        "role": "user",
+                        "content": message
+                    }
+                ],
                 model=MODEL,
-                contents=message,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_prompt,
-                    temperature=0.7 
-                )
+                temperature=0.7 
             )
-            return response.text
+            return chat_completion.choices[0].message.content
         except Exception as e:
-            if '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e):
-                import time
-                wait_time = (attempt + 1) * 15
+            if '429' in str(e) or 'rate_limit' in str(e).lower():
+                wait_time = (attempt + 1) * 5
                 print(f"Rate limit hit during routing. Retrying in {wait_time}s...")
                 time.sleep(wait_time)
             else:

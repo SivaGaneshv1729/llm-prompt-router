@@ -6,7 +6,7 @@ An intelligent prompt routing service built in Python that dynamically classifie
 
 This service prevents the use of "mega-prompts" by employing a two-step LLM pipeline:
 
-1. **Classification**: A fast, zero-shot LLM call determines if the user needs a `code` expert, `data` analyst, `writing` coach, `career` advisor, or if the intent is `unclear`.
+1. **Classification**: A fast, zero-shot LLM call determines if the user needs a `code` expert, `data` analyst, `writing` coach, `career` advisor, or if the intent is `unclear`. (Optimized for Groq's high-speed inference).
 2. **Response Generation**: Using the parsed intention, the system injects the request into a specifically tuned expert system prompt. If the intent is `unclear`, it gracefully asks the user for clarification without querying an expert.
 
 ## Core Features
@@ -21,19 +21,19 @@ This service prevents the use of "mega-prompts" by employing a two-step LLM pipe
 ### Prerequisites
 
 - Docker and Docker Compose
-- An authorized Gemini API Key
+- An authorized Groq API Key
 
 ### Steps
 
 1. **Clone the repository and enter the directory.**
 2. **Set up Environment Variables**:
-   Copy `.env.example` to `.env` and insert your Gemini API key.
+   Copy `.env.example` to `.env` and insert your Groq API key.
 
    ```bash
    cp .env.example .env
    ```
 
-   _(Edit `.env` and set `GEMINI_API_KEY=AIzaSy...`)_
+   _(Edit `.env` and set `GROQ_API_KEY=gsk_...`)_
 
 3. **Run via Docker Compose**:
    ```bash
